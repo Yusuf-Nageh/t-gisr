@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06432c"><title>كارت الحضور</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f2f7f4;color:#0c2b1f;font-family:"Cairo","Noto Kufi Arabic",system-ui,sans-serif}
+.app{max-width:440px;margin:auto;padding-bottom:28px}
+header{background:linear-gradient(150deg,#0b6b45,#043322);color:#fff;text-align:center;padding:24px 18px 92px;border-radius:0 0 34px 34px}
+header img{width:82px;height:86px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px #0005}
+header h1{font-size:19px;margin-top:10px} header p{font-size:13px;opacity:.8}
+main{margin:-70px 16px 0;display:grid;gap:16px}
+.flip{perspective:1200px;aspect-ratio:1557/976;cursor:pointer;border:0;background:none;width:100%}
+.in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 30px #04332240}
+.in img+img{transform:rotateY(180deg)}
+.hint{text-align:center;font-size:12px;color:#5b7a6c;margin-top:-8px}
+.box{background:#fff;border-radius:22px;box-shadow:0 8px 24px #04332214;padding:18px;text-align:center;border-top:5px solid #0b6b45}
+.box h2{font-size:17px} .role{display:inline-block;background:#e3f2ea;color:#0b6b45;border-radius:99px;padding:2px 14px;font-size:13px;margin:6px 0 12px}
+.bc{display:block;width:100%;height:120px;fill:#000;background:#fff;direction:ltr}
+.num{direction:ltr;font-size:22px;letter-spacing:8px;margin-top:6px}
+.go{width:100%;border:0;border-radius:16px;padding:15px;font-family:inherit;font-weight:700;font-size:16px;background:#0b6b45;color:#fff;box-shadow:0 8px 18px #0b6b4550}
+#full{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px;color:#000}
+#full.on{display:flex} #full .bc{height:200px;max-width:560px}
+</style></head><body>
+<div class="app">
+<header><img src="{{LOGO}}" alt=""><h1>معهد طلائع الأزهر الشريف</h1><p>فرع جسر السويس</p></header>
+<main>
+<button class="flip" onclick="this.classList.toggle('on')" aria-label="اقلب الكارت"><div class="in"><img src="{{FRONT}}" alt="وش الكارت"><img src="{{BACK}}" alt="ظهر الكارت"></div></button>
+<p class="hint">المس الكارت عشان تقلبه</p>
+<section class="box"><h2>{{NAME}}</h2><span class="role">{{JOB}}</span>{{BARCODE}}<p class="num">{{NUMBER}}</p></section>
+<button class="go" onclick="full.classList.add('on')">وضع المسح</button>
+</main></div>
+<div id="full" onclick="this.classList.remove('on')">{{BARCODE}}<p class="num">{{NUMBER}}</p><p>علّي الإضاءة · المس للرجوع</p></div>
+<script>
+const lock=()=>navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});
+lock();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&lock());
+</script></body></html>
