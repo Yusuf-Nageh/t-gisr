@@ -13,7 +13,7 @@ header{background:linear-gradient(150deg,#0b6b45,#043322);color:#fff;text-align:
 header img{width:82px;height:86px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px #0005}
 header h1{font-size:19px;margin-top:10px}header p{font-size:13px;opacity:.8}
 main{margin:-70px 16px 0;display:grid;gap:16px}
-.box{background:#fff;border-radius:22px;box-shadow:0 8px 24px #04332214;padding:18px;text-align:center;border-top:5px solid #0b6b45}
+.flip{perspective:1200px;aspect-ratio:1557/976;cursor:pointer;border:0;background:none;width:100%}.in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.flip.on .in{transform:rotateY(180deg)}.in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 30px #04332240}.in img+img{transform:rotateY(180deg)}.hint{text-align:center;font-size:12px;color:#5b7a6c;margin-top:-8px}.box{background:#fff;border-radius:22px;box-shadow:0 8px 24px #04332214;padding:18px;text-align:center;border-top:5px solid #0b6b45}
 .box h2{font-size:17px}.role{display:inline-block;background:#e3f2ea;color:#0b6b45;border-radius:99px;padding:2px 14px;font-size:13px;margin:6px 0 12px}
 .bc{display:block;width:100%;height:120px;fill:#000;background:#fff;direction:ltr}
 .num{direction:ltr;font-size:22px;letter-spacing:8px;margin-top:6px}
@@ -29,14 +29,19 @@ main{margin:-70px 16px 0;display:grid;gap:16px}
 const P={0:"nnnwwnwnn",1:"wnnwnnnnw",2:"nnwwnnnnw",3:"wnwwnnnnn",4:"nnnwwnnnw",5:"wnnwwnnnn",6:"nnwwwnnnn",7:"nnnwnnwnw",8:"wnnwnnwnn",9:"nnwwnnwnn","*":"nwnnwnwnn"};
 function svg(num){let x=12,r="";("*"+num+"*").split("").forEach((ch,i)=>{if(i)x+=1;P[ch].split("").forEach((e,k)=>{const w=e=="w"?3:1;if(k%2==0)r+=`<rect x="${x}" width="${w+.02}" height="60"/>`;x+=w})});
 return `<svg class="bc" viewBox="0 0 ${x+12} 60" preserveAspectRatio="none" shape-rendering="crispEdges">${r}</svg>`}
-function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u))}
-function get(){const m=(location.hash+"&"+location.search).match(/d=([A-Za-z0-9_-]+)/);let d=null;
- if(m){try{d=dec(m[1]);if(!/^[0-9]{1,20}$/.test(d.c))d=null}catch(e){d=null}}
- try{if(d)localStorage.setItem("card",JSON.stringify(d));else d=JSON.parse(localStorage.getItem("card")||"null")}catch(e){}
- return d&&/^[0-9]{1,20}$/.test(d.c)?d:null}
+function u8(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return s}
+function txt(s){const b=atob(u8(s)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
+function parse(s){const p=s.split(".");if(p.length<3)return null;const d={n:txt(p[0]),j:txt(p[1]),c:p[2]};
+ if(p[3])d.f="data:image/webp;base64,"+u8(p[3]);if(p[4])d.b="data:image/webp;base64,"+u8(p[4]);return d}
+function ok(d){return d&&/^[0-9]{1,20}$/.test(d.c)}
+function get(){const m=(location.hash+"&"+location.search).match(/d=([A-Za-z0-9_.-]+)/);let d=null;
+ if(m){try{d=parse(m[1])}catch(e){d=null}if(!ok(d))d=null}
+ try{if(d)localStorage.setItem("card",JSON.stringify(d));else{d=JSON.parse(localStorage.getItem("card")||"null")}}catch(e){}
+ return ok(d)?d:null}
 const d=get(),m=document.getElementById("m");
 if(!d){m.innerHTML='<section class="box msg">الرابط ناقص. افتح الرابط الخاص اللي اتبعتلك مرة تانية.</section>'}
-else{m.innerHTML='<section class="box"><h2 id="n"></h2><span class="role" id="j"></span>'+svg(d.c)+'<p class="num" id="c"></p></section><button class="go" id="g">وضع المسح</button>';
+else{m.innerHTML=(d.f&&d.b?'<button class="flip" id="fl" aria-label="اقلب الكارت"><div class="in"><img id="i1" alt=""><img id="i2" alt=""></div></button><p class="hint">المس الكارت عشان تقلبه</p>':'')+'<section class="box"><h2 id="n"></h2><span class="role" id="j"></span>'+svg(d.c)+'<p class="num" id="c"></p></section><button class="go" id="g">وضع المسح</button>';
+ if(d.f&&d.b){i1.src=d.f;i2.src=d.b;fl.onclick=()=>fl.classList.toggle("on")}
  n.textContent=d.n;j.textContent=d.j;c.textContent=d.c;
  full.innerHTML=svg(d.c)+'<p class="num">'+d.c+'</p><p>علّي الإضاءة · المس للرجوع</p>';
  g.onclick=()=>full.classList.add("on");full.onclick=()=>full.classList.remove("on")}
