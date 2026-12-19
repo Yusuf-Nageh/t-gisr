@@ -1,0 +1,46 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كارت الحضور">
+<meta name="theme-color" content="#06432c">
+<link rel="apple-touch-icon" href="icon.png"><title>كارت الحضور</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#f2f7f4;color:#0c2b1f;font-family:"Cairo",system-ui,sans-serif}
+.app{max-width:440px;margin:auto;padding-bottom:28px}
+header{background:linear-gradient(150deg,#0b6b45,#043322);color:#fff;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 18px 92px;border-radius:0 0 34px 34px}
+header img{width:82px;height:86px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 18px #0005}
+header h1{font-size:19px;margin-top:10px}header p{font-size:13px;opacity:.8}
+main{margin:-70px 16px 0;display:grid;gap:16px}
+.box{background:#fff;border-radius:22px;box-shadow:0 8px 24px #04332214;padding:18px;text-align:center;border-top:5px solid #0b6b45}
+.box h2{font-size:17px}.role{display:inline-block;background:#e3f2ea;color:#0b6b45;border-radius:99px;padding:2px 14px;font-size:13px;margin:6px 0 12px}
+.bc{display:block;width:100%;height:120px;fill:#000;background:#fff;direction:ltr}
+.num{direction:ltr;font-size:22px;letter-spacing:8px;margin-top:6px}
+.go{width:100%;border:0;border-radius:16px;padding:15px;font-family:inherit;font-weight:700;font-size:16px;background:#0b6b45;color:#fff}
+.msg{padding:18px;text-align:center;line-height:1.9}
+#full{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:12px;color:#000}
+#full.on{display:flex}#full .bc{height:200px;max-width:560px}
+</style></head><body>
+<div class="app"><header><img src="icon.png" alt=""><h1>معهد طلائع الأزهر الشريف</h1><p>فرع جسر السويس</p></header>
+<main id="m"></main></div>
+<div id="full"></div>
+<script>
+const P={0:"nnnwwnwnn",1:"wnnwnnnnw",2:"nnwwnnnnw",3:"wnwwnnnnn",4:"nnnwwnnnw",5:"wnnwwnnnn",6:"nnwwwnnnn",7:"nnnwnnwnw",8:"wnnwnnwnn",9:"nnwwnnwnn","*":"nwnnwnwnn"};
+function svg(num){let x=12,r="";("*"+num+"*").split("").forEach((ch,i)=>{if(i)x+=1;P[ch].split("").forEach((e,k)=>{const w=e=="w"?3:1;if(k%2==0)r+=`<rect x="${x}" width="${w+.02}" height="60"/>`;x+=w})});
+return `<svg class="bc" viewBox="0 0 ${x+12} 60" preserveAspectRatio="none" shape-rendering="crispEdges">${r}</svg>`}
+function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u))}
+function get(){const m=(location.hash+"&"+location.search).match(/d=([A-Za-z0-9_-]+)/);let d=null;
+ if(m){try{d=dec(m[1]);if(!/^[0-9]{1,20}$/.test(d.c))d=null}catch(e){d=null}}
+ try{if(d)localStorage.setItem("card",JSON.stringify(d));else d=JSON.parse(localStorage.getItem("card")||"null")}catch(e){}
+ return d&&/^[0-9]{1,20}$/.test(d.c)?d:null}
+const d=get(),m=document.getElementById("m");
+if(!d){m.innerHTML='<section class="box msg">الرابط ناقص. افتح الرابط الخاص اللي اتبعتلك مرة تانية.</section>'}
+else{m.innerHTML='<section class="box"><h2 id="n"></h2><span class="role" id="j"></span>'+svg(d.c)+'<p class="num" id="c"></p></section><button class="go" id="g">وضع المسح</button>';
+ n.textContent=d.n;j.textContent=d.j;c.textContent=d.c;
+ full.innerHTML=svg(d.c)+'<p class="num">'+d.c+'</p><p>علّي الإضاءة · المس للرجوع</p>';
+ g.onclick=()=>full.classList.add("on");full.onclick=()=>full.classList.remove("on")}
+const lock=()=>navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{});lock();
+document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&lock());
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
